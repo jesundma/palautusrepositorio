@@ -25,3 +25,5 @@ Refactors the tennis exercise’s scoring logic into smaller helper methods, mak
 </details>
 
 <sub>Review effort: Balanced</sub>
+
+CoPilotilla ei ollut huomauttamista koodista, oli harvinaisen hyvä käsinkoodauspäivä. Koodauksen aluksi Visual Studion IntelliSense oli päällä ja VS onnistui tarjoamaan kaksi metodia valmiiksi toteutettuna ennen ominaisuuden pois kääntämistä. Olen käyttänyt Visual Studiota muissa projekteissa CoPilotilla höystettynä jo aiemminkin, joten itse olen tottunut sen käyttämiseen. Vähemmän olen ihmisohjausta ja -kommentointia koodille saanut. Tässä tapauksessa koodi onnistui valmiiksi hyvin ja siihen ei tullut mitään toteutettavia muutoksia. Itse ajattelin kokeilla tätä vanhempiin, itse tekemiini koodeihin, jotka tiedän olevan pahemman luokan spagettikoodia. Tämän kurssin ehkä paraasta (ehkä se onkin tämän kurssin tarkoitus) on ollut koko koodausprosessin johdonmukainen testaaminen ja CoPilotin hyödyntäminen koodauksessa uudella tavalla aiempaan käyttötapaani verrattuna.
