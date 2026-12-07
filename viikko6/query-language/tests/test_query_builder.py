@@ -90,6 +90,13 @@ class TestQueryBuilder(unittest.TestCase):
     def test_one_of_without_alternatives_matches_nothing(self):
         self.assertEqual(self.stats.matches(QueryBuilder().one_of().build()), [])
 
+    def test_not_adds_negated_condition_without_changing_original(self):
+        query = QueryBuilder().plays_in("NYR")
+        matcher = query.not_(QueryBuilder().has_at_least(20, "goals")).build()
+
+        self.assertEqual(self.stats.matches(matcher), self.players[:4])
+        self.assertEqual(self.stats.matches(query.build()), self.players[:5])
+
 
 if __name__ == "__main__":
     unittest.main()
