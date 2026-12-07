@@ -47,6 +47,49 @@ class TestQueryBuilder(unittest.TestCase):
             self.players[:3] + [self.players[4]]
         )
 
+    def test_one_of_combines_independent_queries(self):
+        players = [
+            Player("Egor Zamula", "PHI", 3, 12),
+            Player("Connor McDavid", "EDM", 26, 74),
+            Player("Evan Bouchard", "EDM", 14, 53),
+            Player("Rasmus Ristolainen", "PHI", 4, 15),
+            Player("Nick Seeler", "PHI", 3, 17),
+            Player("Leon Draisaitl", "EDM", 52, 54),
+            Player("Cam York", "PHI", 4, 13),
+            Player("Jamie Drysdale", "PHI", 7, 13),
+            Player("Travis Sanheim", "PHI", 8, 22),
+            Player("Too many goals", "PHI", 10, 10),
+            Player("Too few assists", "PHI", 9, 9),
+            Player("Too few points", "EDM", 20, 29),
+            Player("Other team", "NYR", 3, 12),
+        ]
+        stats = Statistics(Mock(get_players=Mock(return_value=players)))
+        query = QueryBuilder()
+        matcher = query.one_of(
+            query.plays_in("PHI").has_at_least(10, "assists").has_fewer_than(10, "goals"),
+            query.plays_in("EDM").has_at_least(50, "points")
+        ).build()
+
+        self.assertEqual(stats.matches(matcher), players[:9])
+        self.assertEqual(stats.matches(query.build()), players)
+
+    def test_one_of_can_be_combined_and_nested(self):
+        query = QueryBuilder()
+        matcher = (
+            query.has_at_least(10, "goals")
+            .one_of(
+                query.plays_in("NYR"),
+                query.one_of(query.plays_in("BOS"), query.plays_in("PHI"))
+            )
+            .has_fewer_than(20, "goals")
+            .build()
+        )
+
+        self.assertEqual(self.stats.matches(matcher), self.players[:3] + [self.players[5]])
+
+    def test_one_of_without_alternatives_matches_nothing(self):
+        self.assertEqual(self.stats.matches(QueryBuilder().one_of().build()), [])
+
 
 if __name__ == "__main__":
     unittest.main()

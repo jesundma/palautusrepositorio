@@ -7,11 +7,14 @@ def main():
     reader = PlayerReader(url)
     stats = Statistics(reader)
 
+    query = QueryBuilder()
     matcher = (
-        QueryBuilder()
-        .plays_in("NYR")
-        .has_at_least(10, "goals")
-        .has_fewer_than(20, "goals")
+        query.one_of(
+            query.plays_in("PHI")
+            .has_at_least(10, "assists")
+            .has_fewer_than(10, "goals"),
+            query.plays_in("EDM").has_at_least(50, "points")
+        )
         .build()
     )
 
