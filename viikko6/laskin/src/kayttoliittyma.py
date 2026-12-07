@@ -11,7 +11,7 @@ class Komento(Enum):
     KUMOA = 4
 
 
-class Kayttoliittyma:  # pylint: disable=too-few-public-methods
+class Kayttoliittyma:  # pylint: disable=too-many-instance-attributes,too-few-public-methods
     def __init__(self, sovelluslogiikka, root):
         self._sovelluslogiikka = sovelluslogiikka
         self._root = root
@@ -19,11 +19,14 @@ class Kayttoliittyma:  # pylint: disable=too-few-public-methods
         self._syote_kentta = None
         self._nollaus_painike = None
         self._kumoa_painike = None
+        self._komentohistoria = []
         self._komennot = {
             Komento.SUMMA: Summa(sovelluslogiikka, self._lue_syote),
             Komento.EROTUS: Erotus(sovelluslogiikka, self._lue_syote),
             Komento.NOLLAUS: Nollaus(sovelluslogiikka, self._lue_syote),
-            Komento.KUMOA: Kumoa(sovelluslogiikka, self._lue_syote)
+            Komento.KUMOA: Kumoa(
+                sovelluslogiikka, self._lue_syote, self._komentohistoria
+            )
         }
 
     def kaynnista(self):
@@ -71,12 +74,18 @@ class Kayttoliittyma:  # pylint: disable=too-few-public-methods
 
     def _suorita_komento(self, komento):
         self._komennot[komento].suorita()
-        self._kumoa_painike["state"] = constants.NORMAL
 
-        if self._sovelluslogiikka.arvo() == 0:
-            self._nollaus_painike["state"] = constants.DISABLED
-        else:
-            self._nollaus_painike["state"] = constants.NORMAL
+        if komento != Komento.KUMOA:
+            self._komentohistoria.append(self._komennot[komento])
+
+        self._nollaus_painike["state"] = (
+            constants.NORMAL if self._sovelluslogiikka.arvo() != 0
+            else constants.DISABLED
+        )
+        self._kumoa_painike["state"] = (
+            constants.NORMAL if self._komentohistoria
+            else constants.DISABLED
+        )
 
         self._syote_kentta.delete(0, constants.END)
         self._arvo_var.set(self._sovelluslogiikka.arvo())
