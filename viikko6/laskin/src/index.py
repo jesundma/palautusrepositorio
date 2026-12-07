@@ -9,7 +9,8 @@ def main():
     window = Tk()
     window.title("Laskin")
 
-    Kayttoliittyma(sovellus, window)
+    kayttoliittyma = Kayttoliittyma(sovellus, window)
+    kayttoliittyma.kaynnista()
 
     window.mainloop()
 
