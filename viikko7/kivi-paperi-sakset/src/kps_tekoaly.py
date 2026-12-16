@@ -1,28 +1,22 @@
-from tuomari import Tuomari
+from kivi_paperi_sakset import KiviPaperiSakset
 from tekoaly import Tekoaly
 
 
-class KPSTekoaly:
-    def pelaa(self):
-        tuomari = Tuomari()
-        tekoaly = Tekoaly()
+class KPSTekoaly(KiviPaperiSakset):
+    def _aloita_peli(self):
+        self._tekoaly = self._luo_tekoaly()
+        self._ensimmainen_kierros = True
 
-        ekan_siirto = input("Ensimmäisen pelaajan siirto: ")
-        tokan_siirto = tekoaly.anna_siirto()
+    def _luo_tekoaly(self):
+        return Tekoaly()
 
-        print(f"Tietokone valitsi: {tokan_siirto}")
+    def _toisen_siirto(self, ensimmaisen_siirto):
+        siirto = self._tekoaly.anna_siirto()
+        print(f"Tietokone valitsi: {siirto}")
 
-        while self._onko_ok_siirto(ekan_siirto) and self._onko_ok_siirto(tokan_siirto):
-            tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
-            print(tuomari)
+        # Alkuperäinen peli tallentaa siirrot vasta ensimmäisen kierroksen jälkeen.
+        if not self._ensimmainen_kierros:
+            self._tekoaly.aseta_siirto(ensimmaisen_siirto)
+        self._ensimmainen_kierros = False
 
-            ekan_siirto = input("Ensimmäisen pelaajan siirto: ")
-            tokan_siirto = tekoaly.anna_siirto()
-
-            print(f"Tietokone valitsi: {tokan_siirto}")
-
-        print("Kiitos!")
-        print(tuomari)
-
-    def _onko_ok_siirto(self, siirto):
-        return siirto == "k" or siirto == "p" or siirto == "s"
+        return siirto
