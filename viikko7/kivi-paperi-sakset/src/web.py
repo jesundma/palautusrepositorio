@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from kivi_paperi_sakset import VOITTO_RAJA
 from pelitehdas import luo_peli
 from tuomari import Tuomari
 
@@ -14,6 +15,10 @@ STATIC_DIR = Path(__file__).parent / "static"
 PELIKOODIT = {"pvp": "a", "easy": "b", "smart": "c"}
 SIIRROT = {"k", "p", "s"}
 PELIT = {}
+
+
+class PeliPaattynyt(Exception):
+    pass
 
 
 class Pelitila:
@@ -28,6 +33,9 @@ class Pelitila:
         self.kierrokset = []
 
     def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
+        if self._voittaja() is not None:
+            raise PeliPaattynyt("Peli on jo päättynyt.")
+
         if ekan_siirto not in SIIRROT:
             raise ValueError("Valitse siirroksi k, p tai s.")
 
@@ -60,9 +68,12 @@ class Pelitila:
         return self.tila()
 
     def tila(self):
+        voittaja = self._voittaja()
         return {
             "mode": self.pelimuoto,
             "rounds": len(self.kierrokset),
+            "finished": voittaja is not None,
+            "winner": voittaja,
             "score": {
                 "player": self.tuomari.ekan_pisteet,
                 "opponent": self.tuomari.tokan_pisteet,
@@ -70,6 +81,13 @@ class Pelitila:
             },
             "history": list(reversed(self.kierrokset)),
         }
+
+    def _voittaja(self):
+        if self.tuomari.ekan_pisteet >= VOITTO_RAJA:
+            return "player"
+        if self.tuomari.tokan_pisteet >= VOITTO_RAJA:
+            return "opponent"
+        return None
 
 
 class Pelipalvelin(BaseHTTPRequestHandler):
@@ -122,6 +140,8 @@ class Pelipalvelin(BaseHTTPRequestHandler):
                 return
 
             self._send_json(404, {"error": "Päätepistettä ei löydy."})
+        except PeliPaattynyt as virhe:
+            self._send_json(409, {"error": str(virhe)})
         except (ValueError, json.JSONDecodeError) as virhe:
             self._send_json(400, {"error": str(virhe)})
 

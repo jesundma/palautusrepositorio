@@ -82,7 +82,7 @@ async function aloitaPeli() {
 
 async function kasitteleSiirto(event) {
   const painike = event.target.closest("button[data-move]");
-  if (!painike || odottaaVastausta || !peliId) return;
+  if (!painike || odottaaVastausta || !peliId || pelitila.finished) return;
 
   const pelaaja = painike.dataset.player;
   siirrotValittu[pelaaja] = painike.dataset.move;
@@ -133,14 +133,17 @@ async function lahetaKierros() {
 }
 
 function paivitaNakyma() {
-  document.querySelector("#round-number").textContent = String(pelitila.rounds + 1).padStart(2, "0");
+  const kierrosNumero = pelitila.finished ? pelitila.rounds : pelitila.rounds + 1;
+  document.querySelector("#round-number").textContent = String(kierrosNumero).padStart(2, "0");
   document.querySelector("#player-score").textContent = pelitila.score.player;
   document.querySelector("#opponent-score").textContent = pelitila.score.opponent;
   document.querySelector("#ties-score").textContent = pelitila.score.ties;
   document.querySelector("#round-count").textContent =
     `${pelitila.rounds} ${pelitila.rounds === 1 ? "kierros" : "kierrosta"}`;
   document.querySelector("#turn-prompt").textContent =
-    valittuPelimuoto === "pvp" ? "Valitkaa siirtonne" : "Valitse siirtosi";
+    pelitila.finished
+      ? "Peli päättyi. Aloita uusi peli pelataksesi uudelleen."
+      : valittuPelimuoto === "pvp" ? "Valitkaa siirtonne" : "Valitse siirtosi";
 
   const historia = document.querySelector("#history");
   historia.replaceChildren();
@@ -169,6 +172,15 @@ function paivitaNakyma() {
 }
 
 function naytaKierrostulos(kierros) {
+  if (pelitila.finished) {
+    const voittaja = pelitila.winner === "player"
+      ? document.querySelector("#player-label").textContent
+      : document.querySelector("#opponent-label").textContent;
+    document.querySelector("#round-result").textContent =
+      `Peli päättyi! ${voittaja} voitti pelin viidellä voitolla.`;
+    return;
+  }
+
   const tekstit = {
     win: "Voitit kierroksen!",
     loss: valittuPelimuoto === "pvp" ? "Pelaaja 2 voitti kierroksen." : "Tietokone voitti kierroksen.",
@@ -189,8 +201,9 @@ function nollaaValinnat() {
 
 function asetaOdotustila(odottaa) {
   odottaaVastausta = odottaa;
+  const estetty = odottaa || Boolean(pelitila && pelitila.finished);
   document.querySelectorAll(".move-button, #start-game").forEach((painike) => {
-    painike.disabled = odottaa;
+    painike.disabled = estetty;
   });
 }
 
