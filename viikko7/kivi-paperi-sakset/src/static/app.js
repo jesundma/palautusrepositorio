@@ -177,7 +177,7 @@ function naytaKierrostulos(kierros) {
       ? document.querySelector("#player-label").textContent
       : document.querySelector("#opponent-label").textContent;
     document.querySelector("#round-result").textContent =
-      `Peli päättyi! ${voittaja} voitti pelin viidellä voitolla.`;
+      `Peli päättyi! ${voittaja} voitti pelin kahden voiton erolla.`;
     return;
   }
 

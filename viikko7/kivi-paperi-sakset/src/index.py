@@ -15,7 +15,8 @@ def main():
             break
 
         print(
-            "Peli loppuu kun pelaaja antaa virheellisen siirron eli jonkun muun kuin k, p tai s"
+            "Peli loppuu, kun pelaaja saa vähintään kolme voittoa "
+            "ja on vähintään kaksi voittoa vastustajaa edellä"
         )
         peli.pelaa()
 

@@ -3,7 +3,8 @@ from abc import ABC, abstractmethod
 from tuomari import Tuomari
 
 
-VOITTO_RAJA = 5
+VOITTO_RAJA_MINIMI = 3
+VOITTO_ERO_VAHINTAAN = 2
 
 
 class KiviPaperiSakset(ABC):
@@ -11,11 +12,14 @@ class KiviPaperiSakset(ABC):
         tuomari = Tuomari()
         self._aloita_peli()
 
-        while (tuomari.ekan_pisteet < VOITTO_RAJA
-               and tuomari.tokan_pisteet < VOITTO_RAJA):
+        while (
+            max(tuomari.ekan_pisteet, tuomari.tokan_pisteet)
+            < VOITTO_RAJA_MINIMI
+            or abs(tuomari.ekan_pisteet - tuomari.tokan_pisteet)
+            < VOITTO_ERO_VAHINTAAN
+        ):
             ekan_siirto = input("Ensimmäisen pelaajan siirto: ")
             tokan_siirto = self._toisen_siirto(ekan_siirto)
-
             if not (self._onko_ok_siirto(ekan_siirto)
                     and self._onko_ok_siirto(tokan_siirto)):
                 break
@@ -23,9 +27,9 @@ class KiviPaperiSakset(ABC):
             tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
             print(tuomari)
 
-        if tuomari.ekan_pisteet >= VOITTO_RAJA:
+        if tuomari.ekan_pisteet >= VOITTO_RAJA_MINIMI and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= VOITTO_ERO_VAHINTAAN:
             print("Ensimmäinen pelaaja voitti pelin!")
-        elif tuomari.tokan_pisteet >= VOITTO_RAJA:
+        if tuomari.tokan_pisteet >= VOITTO_RAJA_MINIMI and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= VOITTO_ERO_VAHINTAAN:
             print("Toinen pelaaja voitti pelin!")
 
         print("Kiitos!")
