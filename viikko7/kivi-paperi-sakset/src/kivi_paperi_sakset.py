@@ -5,6 +5,23 @@ from tuomari import Tuomari
 
 VOITTO_RAJA_MINIMI = 3
 VOITTO_ERO_VAHINTAAN = 2
+TASAPELI_RAJA = 10
+
+
+def pelin_tulos(tuomari):
+    eka = tuomari.ekan_pisteet
+    toka = tuomari.tokan_pisteet
+    if tuomari.tasapelit >= TASAPELI_RAJA:
+        if eka > toka:
+            return "player"
+        if toka > eka:
+            return "opponent"
+        return "draw"
+    if eka >= VOITTO_RAJA_MINIMI and eka - toka >= VOITTO_ERO_VAHINTAAN:
+        return "player"
+    if toka >= VOITTO_RAJA_MINIMI and toka - eka >= VOITTO_ERO_VAHINTAAN:
+        return "opponent"
+    return None
 
 
 class KiviPaperiSakset(ABC):
@@ -12,12 +29,7 @@ class KiviPaperiSakset(ABC):
         tuomari = Tuomari()
         self._aloita_peli()
 
-        while (
-            max(tuomari.ekan_pisteet, tuomari.tokan_pisteet)
-            < VOITTO_RAJA_MINIMI
-            or abs(tuomari.ekan_pisteet - tuomari.tokan_pisteet)
-            < VOITTO_ERO_VAHINTAAN
-        ):
+        while pelin_tulos(tuomari) is None:
             ekan_siirto = input("Ensimmäisen pelaajan siirto: ")
             tokan_siirto = self._toisen_siirto(ekan_siirto)
             if not (self._onko_ok_siirto(ekan_siirto)
@@ -27,10 +39,13 @@ class KiviPaperiSakset(ABC):
             tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
             print(tuomari)
 
-        if tuomari.ekan_pisteet >= VOITTO_RAJA_MINIMI and tuomari.ekan_pisteet - tuomari.tokan_pisteet >= VOITTO_ERO_VAHINTAAN:
+        tulos = pelin_tulos(tuomari)
+        if tulos == "player":
             print("Ensimmäinen pelaaja voitti pelin!")
-        if tuomari.tokan_pisteet >= VOITTO_RAJA_MINIMI and tuomari.tokan_pisteet - tuomari.ekan_pisteet >= VOITTO_ERO_VAHINTAAN:
+        elif tulos == "opponent":
             print("Toinen pelaaja voitti pelin!")
+        elif tulos == "draw":
+            print("Molemmat pelaajat hävisivät pelin!")
 
         print("Kiitos!")
         print(tuomari)

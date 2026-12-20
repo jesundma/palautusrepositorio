@@ -59,36 +59,57 @@ Two Player Game Records Tie And Win
     Element Text Should Be    id=opponent-score    0
     Element Text Should Be    id=ties-score    1
 
-Two Player Game Ends At Five Wins
+Two Player Game Ends At Three Wins
     [Tags]    web-ui
     Click Element    css:button[data-mode='pvp']
     Click Element    id=start-game
     Wait Until Element Is Visible    id=game
-    Play Five Two-Player Rounds    p    k    Pelaaja 1
+    Play Three Two-Player Rounds    p    k    Pelaaja 1
 
-Two Player Game Ends When Player Two Gets Five Wins
+Two Player Game Ends When Player Two Gets Three Wins
     [Tags]    web-ui
     Click Element    css:button[data-mode='pvp']
     Click Element    id=start-game
     Wait Until Element Is Visible    id=game
-    Play Five Two-Player Rounds    s    k    Pelaaja 2
+    Play Three Two-Player Rounds    s    k    Pelaaja 2
+
+Ten Ties End The Game With Both Players Losing
+    [Tags]    web-ui
+    Click Element    css:button[data-mode='pvp']
+    Click Element    id=start-game
+    Wait Until Element Is Visible    id=game
+    Play Ten Ties
+    Wait Until Element Contains    id=round-result    Peli päättyi! Molemmat pelaajat hävisivät pelin.
+    Element Should Be Disabled    css:#player-moves button[data-move='k']
+
+Ten Ties Award The Game To The Player With More Wins
+    [Tags]    web-ui
+    Click Element    css:button[data-mode='pvp']
+    Click Element    id=start-game
+    Wait Until Element Is Visible    id=game
+    Click Element    css:#player-moves button[data-move='p']
+    Click Element    css:#opponent-moves button[data-move='k']
+    Wait Until Element Contains    id=round-count    1 kierros
+    Play Ten Ties    1
+    Wait Until Element Contains    id=round-result    Peli päättyi! Pelaaja 1 voitti pelin kymmenen tasapelin jälkeen.
+    Element Should Be Disabled    css:#player-moves button[data-move='k']
 
 *** Keywords ***
-Play Five Two-Player Rounds
+Play Three Two-Player Rounds
     [Arguments]    ${first_move}    ${second_move}    ${winner}
-    FOR    ${index}    IN RANGE    5
+    FOR    ${index}    IN RANGE    3
         Click Element    css:#player-moves button[data-move='${first_move}']
         Click Element    css:#opponent-moves button[data-move='${second_move}']
         ${score}=    Evaluate    ${index} + 1
         Wait Until Element Contains    id=round-count    ${score}
-        IF    ${score} < 5
+        IF    ${score} < 3
             IF    $winner == 'Pelaaja 1'
                 Wait Until Element Contains    id=round-result    Voitit kierroksen!
             ELSE
                 Wait Until Element Contains    id=round-result    Pelaaja 2 voitti kierroksen.
             END
         ELSE
-            Wait Until Element Contains    id=round-result    Peli päättyi! ${winner} voitti pelin viidellä voitolla.
+            Wait Until Element Contains    id=round-result    Peli päättyi! ${winner} voitti pelin kahden voiton erolla.
         END
         IF    $winner == 'Pelaaja 1'
             Element Text Should Be    id=player-score    ${score}
@@ -96,9 +117,19 @@ Play Five Two-Player Rounds
             Element Text Should Be    id=opponent-score    ${score}
         END
     END
-    Element Text Should Be    id=round-count    5 kierrosta
+    Element Text Should Be    id=round-count    3 kierrosta
     Element Should Be Disabled    css:#player-moves button[data-move='${first_move}']
     Element Should Be Disabled    css:#opponent-moves button[data-move='${second_move}']
+
+Play Ten Ties
+    [Arguments]    ${previous_rounds}=0
+    FOR    ${index}    IN RANGE    10
+        Click Element    css:#player-moves button[data-move='k']
+        Click Element    css:#opponent-moves button[data-move='k']
+        ${round}=    Evaluate    ${previous_rounds} + ${index} + 1
+        Wait Until Element Contains    id=round-count    ${round} kierro
+    END
+    Element Text Should Be    id=ties-score    10
 
 Start Web Server
     ${server}=    Start Process    ${PYTHON}    src/web.py    cwd=${EXECDIR}

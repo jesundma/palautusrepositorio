@@ -6,10 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from kivi_paperi_sakset import (
-    VOITTO_ERO_VAHINTAAN,
-    VOITTO_RAJA_MINIMI,
-)
+from kivi_paperi_sakset import pelin_tulos
 from pelitehdas import luo_peli
 from tuomari import Tuomari
 
@@ -86,19 +83,7 @@ class Pelitila:
         }
 
     def _voittaja(self):
-        if (
-            self.tuomari.ekan_pisteet >= VOITTO_RAJA_MINIMI
-            and self.tuomari.ekan_pisteet - self.tuomari.tokan_pisteet
-            >= VOITTO_ERO_VAHINTAAN
-        ):
-            return "player"
-        if (
-            self.tuomari.tokan_pisteet >= VOITTO_RAJA_MINIMI
-            and self.tuomari.tokan_pisteet - self.tuomari.ekan_pisteet
-            >= VOITTO_ERO_VAHINTAAN
-        ):
-            return "opponent"
-        return None
+        return pelin_tulos(self.tuomari)
 
 
 class Pelipalvelin(BaseHTTPRequestHandler):

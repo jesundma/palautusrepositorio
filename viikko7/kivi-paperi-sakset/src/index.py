@@ -16,7 +16,9 @@ def main():
 
         print(
             "Peli loppuu, kun pelaaja saa vähintään kolme voittoa "
-            "ja on vähintään kaksi voittoa vastustajaa edellä"
+            "ja on vähintään kaksi voittoa vastustajaa edellä, "
+            "tai kun tasapelejä on kymmenen. Tällöin enemmän voittoja saanut "
+            "voittaa, ja tasavoitoilla molemmat häviävät."
         )
         peli.pelaa()
 

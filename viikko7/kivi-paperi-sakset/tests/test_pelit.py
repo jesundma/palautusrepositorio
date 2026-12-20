@@ -43,10 +43,10 @@ class Pelitesti(unittest.TestCase):
         tuloste = pelaa_syotteilla(KPSPelaajaVsPelaaja(), ["k", "x"])
         self.assertEqual(tuloste, "Kiitos!\nPelitilanne: 0 - 0\nTasapelit: 0\n")
 
-    def test_peli_paattyy_kun_kumpi_tahansa_pelaaja_saa_viisi_voittoa(self):
+    def test_peli_paattyy_kolmeen_voittoon_kahden_erolla(self):
         for siirrot, tilanne, voittaja in (
-            (["p", "k"] * 5, "Pelitilanne: 5 - 0", "Ensimmäinen pelaaja"),
-            (["s", "k"] * 5, "Pelitilanne: 0 - 5", "Toinen pelaaja"),
+            (["p", "k"] * 3, "Pelitilanne: 3 - 0", "Ensimmäinen pelaaja"),
+            (["s", "k"] * 3, "Pelitilanne: 0 - 3", "Toinen pelaaja"),
         ):
             with self.subTest(voittaja=voittaja):
                 tuloste = pelaa_syotteilla(KPSPelaajaVsPelaaja(), siirrot)
@@ -54,12 +54,39 @@ class Pelitesti(unittest.TestCase):
                 self.assertIn(f"{voittaja} voitti pelin!", tuloste)
 
     def test_tasapelit_eivat_kerry_voittorajaa(self):
-        siirrot = ["p", "k"] * 4 + ["k", "k"] * 3 + ["p", "k"]
+        siirrot = ["p", "k"] * 2 + ["k", "k"] * 3 + ["p", "k"]
 
         tuloste = pelaa_syotteilla(KPSPelaajaVsPelaaja(), siirrot)
 
-        self.assertIn("Pelitilanne: 5 - 0\nTasapelit: 3", tuloste)
+        self.assertIn("Pelitilanne: 3 - 0\nTasapelit: 3", tuloste)
         self.assertIn("Ensimmäinen pelaaja voitti pelin!", tuloste)
+
+    def test_yhden_voiton_erosta_peli_jatkuu_kahden_erotukseen(self):
+        siirrot = ["p", "k", "k", "p"] * 2 + ["p", "k"] * 2
+
+        tuloste = pelaa_syotteilla(KPSPelaajaVsPelaaja(), siirrot)
+
+        self.assertIn("Pelitilanne: 3 - 2", tuloste)
+        self.assertTrue(tuloste.endswith(
+            "Ensimmäinen pelaaja voitti pelin!\n"
+            "Kiitos!\nPelitilanne: 4 - 2\nTasapelit: 0\n"
+        ))
+
+    def test_kymmenen_tasapelia_ratkaisee_voittajan(self):
+        for siirrot, tilanne, tulos in (
+            (["p", "k"], "1 - 0", "Ensimmäinen pelaaja voitti pelin!"),
+            (["k", "p"], "0 - 1", "Toinen pelaaja voitti pelin!"),
+            ([], "0 - 0", "Molemmat pelaajat hävisivät pelin!"),
+            (["p", "k", "k", "p"], "1 - 1", "Molemmat pelaajat hävisivät pelin!"),
+        ):
+            with self.subTest(tilanne=tilanne):
+                tuloste = pelaa_syotteilla(
+                    KPSPelaajaVsPelaaja(), siirrot + ["k", "k"] * 10
+                )
+                self.assertIn(f"Pelitilanne: {tilanne}\nTasapelit: 9\n", tuloste)
+                self.assertTrue(tuloste.endswith(
+                    f"{tulos}\nKiitos!\nPelitilanne: {tilanne}\nTasapelit: 10\n"
+                ))
 
     def test_helppo_tekoaly_aloittaa_alusta_jokaisessa_pelissa(self):
         peli = KPSTekoaly()
@@ -83,10 +110,11 @@ class Pelitesti(unittest.TestCase):
             self.assertEqual(
                 tietokoneen_siirrot,
                 [f"Tietokone valitsi: {siirto}" for siirto in
-                 ("k", "k", "k", "k", "s", "p", "s", "p", "s")],
+                 ("k", "k", "k", "k", "s", "p", "s")],
             )
             self.assertTrue(tuloste.endswith(
-                "Kiitos!\nPelitilanne: 1 - 4\nTasapelit: 3\n"
+                "Toinen pelaaja voitti pelin!\n"
+                "Kiitos!\nPelitilanne: 1 - 3\nTasapelit: 3\n"
             ))
 
     def test_paavalikko_pelaa_ja_lopettaa(self):

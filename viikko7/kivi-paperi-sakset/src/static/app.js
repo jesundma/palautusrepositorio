@@ -173,11 +173,17 @@ function paivitaNakyma() {
 
 function naytaKierrostulos(kierros) {
   if (pelitila.finished) {
+    if (pelitila.winner === "draw") {
+      document.querySelector("#round-result").textContent =
+        "Peli päättyi! Molemmat pelaajat hävisivät pelin.";
+      return;
+    }
     const voittaja = pelitila.winner === "player"
       ? document.querySelector("#player-label").textContent
       : document.querySelector("#opponent-label").textContent;
+    const syy = pelitila.score.ties >= 10 ? "kymmenen tasapelin jälkeen" : "kahden voiton erolla";
     document.querySelector("#round-result").textContent =
-      `Peli päättyi! ${voittaja} voitti pelin kahden voiton erolla.`;
+      `Peli päättyi! ${voittaja} voitti pelin ${syy}.`;
     return;
   }
 
