@@ -2,6 +2,11 @@
 Documentation    Testaa muistavan tekoälyn siirtovalintaa ja rajallista muistia.
 
 *** Test Cases ***
+Torjuu Yleisimman Saksien Jatkosiirron Kivella
+    ${ai}=    Create AI With Moves    10    s    k    s    k    s    p    s    s    s    s
+    ${move}=    Call Method    ${ai}    anna_siirto
+    Should Be Equal As Strings    ${move}    k
+
 Palauttaa Kiven Kun Muistissa Ei Ole Siirtoja
     ${ai}=    Create AI With Moves    3
     ${move}=    Call Method    ${ai}    anna_siirto

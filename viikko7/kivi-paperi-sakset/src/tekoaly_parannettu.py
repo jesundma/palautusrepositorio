@@ -49,3 +49,10 @@ class TekoalyParannettu:
 
         # Tehokkaampiakin tapoja löytyy, mutta niistä lisää
         # Johdatus Tekoälyyn kurssilla!
+        ##
+        ## if k > p and k > s:
+        ##  return "p"
+        ##elif p > k and p > s:
+        ##  return "s"
+        ##else:
+        ##  return "k"
