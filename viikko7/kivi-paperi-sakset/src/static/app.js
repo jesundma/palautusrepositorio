@@ -216,6 +216,7 @@ function asetaOdotustila(odottaa) {
 function naytaAloitus() {
   peliId = null;
   pelitila = null;
+  asetaOdotustila(false);
   game.hidden = true;
   setup.hidden = false;
   document.querySelector("#round-result").textContent = "";
